@@ -20,3 +20,9 @@ spring:
 
 server:
   port: 8080
+
+logging:
+  level:
+    root: INFO
+    com.bridgelabz.Contact_App: DEBUG
+    org.hibernate.SQL: DEBUG
