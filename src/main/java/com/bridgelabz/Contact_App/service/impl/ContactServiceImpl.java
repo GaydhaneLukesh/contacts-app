@@ -3,6 +3,8 @@ package com.bridgelabz.Contact_App.service.impl;
 import com.bridgelabz.Contact_App.dto.ContactRequest;
 import com.bridgelabz.Contact_App.dto.ContactResponse;
 import com.bridgelabz.Contact_App.entity.Contact;
+import com.bridgelabz.Contact_App.exception.ContactNotFoundException;
+import com.bridgelabz.Contact_App.exception.DuplicateContactException;
 import com.bridgelabz.Contact_App.mapper.ContactMapper;
 import com.bridgelabz.Contact_App.repository.ContactRepository;
 import com.bridgelabz.Contact_App.service.ContactService;
@@ -22,9 +24,9 @@ public class ContactServiceImpl implements ContactService {
     public ContactResponse createContact(ContactRequest request) {
 
         if(contactRepository.findByEmail(request.getEmail()).isPresent()){
-            throw new RuntimeException("Contact with email " + request.getEmail() + " already exists");
+            throw new DuplicateContactException("Contact with email " + request.getEmail() + " already exists");
         } else if(contactRepository.findByPhone(request.getPhone()).isPresent()){
-            throw new RuntimeException("Contact with phone " + request.getPhone() + " already exists");
+            throw new DuplicateContactException("Contact with phone " + request.getPhone() + " already exists");
         }
 
         Contact entity = contactMapper.toEntity(request);
@@ -35,7 +37,7 @@ public class ContactServiceImpl implements ContactService {
     @Override
     public ContactResponse getContactById(Long contactId) {
         Contact contact = contactRepository.findById(contactId)
-                .orElseThrow(() -> new RuntimeException("Contact with id " + contactId + " does not exist"));
+                .orElseThrow(() -> new ContactNotFoundException("Contact with id " + contactId + " does not exist"));
         return contactMapper.toResponse(contact);
     }
 
@@ -50,7 +52,7 @@ public class ContactServiceImpl implements ContactService {
     @Override
     public ContactResponse updateContact(Long contactId, ContactRequest request) {
         Contact existing = contactRepository.findById(contactId)
-                .orElseThrow(() -> new RuntimeException("Contact not found with id: " + contactId));
+                .orElseThrow(() -> new ContactNotFoundException("Contact not found with id: " + contactId));
 
         Contact updatedContact = updateContactFields(existing, request);
         Contact updated = contactRepository.save(updatedContact);
@@ -60,7 +62,7 @@ public class ContactServiceImpl implements ContactService {
     @Override
     public String deleteContact(Long contactId) {
         if(!contactRepository.existsById(contactId)){
-            throw new RuntimeException("Contact with id " + contactId + " does not exist");
+            throw new ContactNotFoundException("Contact with id " + contactId + " does not exist");
         }
         contactRepository.deleteById(contactId);
         return "Contact with id " + contactId + " has been deleted";
@@ -70,7 +72,7 @@ public class ContactServiceImpl implements ContactService {
 //    @Transactional
     public ContactResponse patchContact(Long contactId, ContactRequest request) {
         Contact existing = contactRepository.findById(contactId)
-                .orElseThrow(() -> new RuntimeException("Contact not found with id: " + contactId));
+                .orElseThrow(() -> new ContactNotFoundException("Contact not found with id: " + contactId));
 
         if (request.getFirstName() != null) existing.setFirstName(request.getFirstName());
         if (request.getLastName() != null) existing.setLastName(request.getLastName());
@@ -78,7 +80,7 @@ public class ContactServiceImpl implements ContactService {
 
             if (!request.getEmail().equals(existing.getEmail())
                     && contactRepository.existsByEmail(request.getEmail())) {
-                throw new RuntimeException("Contact with email " + request.getEmail() + " already exists");
+                throw new ContactNotFoundException("Contact with email " + request.getEmail() + " already exists");
             }
             existing.setEmail(request.getEmail());
         }

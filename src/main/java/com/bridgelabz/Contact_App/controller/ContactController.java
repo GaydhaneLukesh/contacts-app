@@ -3,6 +3,7 @@ package com.bridgelabz.Contact_App.controller;
 import com.bridgelabz.Contact_App.dto.ContactRequest;
 import com.bridgelabz.Contact_App.dto.ContactResponse;
 import com.bridgelabz.Contact_App.service.ContactService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,7 +19,7 @@ public class ContactController {
     private final ContactService contactService;
 
     @PostMapping("/create")
-    public ResponseEntity<ContactResponse> addContact(@RequestBody ContactRequest request) {
+    public ResponseEntity<ContactResponse> addContact(@Valid @RequestBody ContactRequest request) {
         return new ResponseEntity<>(contactService.createContact(request), HttpStatus.CREATED);
     }
 
@@ -35,7 +36,7 @@ public class ContactController {
     @PutMapping("/{contactId}")
     public ResponseEntity<ContactResponse> updateContact(
             @PathVariable Long contactId,
-            @RequestBody ContactRequest request) {
+            @Valid @RequestBody ContactRequest request) {
         return new ResponseEntity<>(contactService.updateContact(contactId, request), HttpStatus.OK);
     }
 
