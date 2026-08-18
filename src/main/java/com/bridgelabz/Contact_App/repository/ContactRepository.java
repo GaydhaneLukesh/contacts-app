@@ -14,4 +14,6 @@ public interface ContactRepository extends JpaRepository<Contact, Long> {
     Optional<Contact> findByPhone(String phone);
 
     boolean existsByEmail(String email);
+
+    boolean existsByPhone(String phone);
 }
